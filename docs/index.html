@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>留在手里</title>
+  <style>
+    :root{--ink:#2c2924;--paper:#f2eee6}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;min-height:100dvh;color:var(--ink);background:radial-gradient(circle at 80% 10%,#f8e7d6 0 15%,transparent 42%),var(--paper);font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif}main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px 26px}.intro{width:min(100%,440px);text-align:center;margin-bottom:28px}.eyebrow{margin:0 0 13px;font-size:12px;letter-spacing:.16em;color:#8b8176}h1{margin:0;font-family:Georgia,"Songti SC",serif;font-size:48px;font-weight:500;letter-spacing:.08em}.hint{font-size:14px;line-height:1.65;color:#756c63;margin:15px 0 0}.surface{width:min(88vw,380px);aspect-ratio:1/1.2;position:relative;overflow:hidden;border:0;border-radius:38px;background:linear-gradient(135deg,#dac3b0,#a9674e);box-shadow:inset 0 2px 3px #f9e7d7aa,inset 0 -18px 28px #5c332544,0 18px 40px #543c3033;touch-action:none;cursor:pointer}.surface:active,.holding{transform:scale(.986);box-shadow:inset 0 3px 10px #543c3044,inset 0 -8px 16px #f7dbc266,0 10px 22px #543c3022}.grain{position:absolute;inset:-40%;opacity:.48;background:repeating-radial-gradient(ellipse at 34% 45%,transparent 0 13px,#6f443633 14px 16px,transparent 17px 28px);transform:rotate(-18deg)}.orb{position:absolute;width:108px;aspect-ratio:1;left:calc(50% - 54px);top:calc(50% - 54px);border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff2df,#e5a17c 35%,#9c5945 73%);box-shadow:0 17px 20px #51322655,inset 3px 4px 6px #fff0dc99;transition:transform .15s ease}.surface:active .orb,.holding .orb{transform:scale(.91)}.instruction{position:absolute;left:0;right:0;bottom:38px;color:#fff3e6;font-size:15px;letter-spacing:.22em;text-shadow:0 1px 5px #5a352a88}.note{width:min(90%,430px);margin:28px 0 0;color:#8a8178;font-size:12px;line-height:1.8;text-align:center}
+  </style>
+</head>
+<body>
+  <main>
+    <section class="intro"><p class="eyebrow">不看屏幕，也能摸到一点回应</p><h1>留在手里</h1><p class="hint">请先轻触一次开启声音。然后随便滑、敲或按住。</p></section>
+    <button class="surface" aria-label="触摸交互区"><span class="grain"></span><span class="orb"></span><span class="instruction">滑动</span></button>
+    <p class="note">滑：擦拭感的轻声　·　敲：短促回弹　·　按住：稳定、持续的回应</p>
+  </main>
+  <script>
+    const area=document.querySelector('.surface'),label=document.querySelector('.instruction');let ctx,lastX=0,hold,holding=false;
+    function sound(f,d,v=.035,type='sine'){ctx??=new AudioContext();ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(v,ctx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+d+.02)}
+    function buzz(p){navigator.vibrate?.(p)}function stop(){clearInterval(hold);hold=null;if(holding){holding=false;area.classList.remove('holding')}buzz(0)}
+    area.addEventListener('pointerdown',e=>{lastX=e.clientX;hold=setTimeout(()=>{holding=true;area.classList.add('holding');label.textContent='按住';sound(92,.4,.032);buzz(45);hold=setInterval(()=>{sound(92,.25,.016);buzz(35)},320)},260)});
+    area.addEventListener('pointermove',e=>{let d=Math.abs(e.clientX-lastX);lastX=e.clientX;if(d>12&&!holding){label.textContent='滑动';sound(160+Math.min(d*2,100),.045,.018);buzz(8)}});
+    area.addEventListener('pointerup',()=>{if(!holding&&hold){clearTimeout(hold);label.textContent='敲一下';sound(178,.09,.065,'triangle');buzz(18)}stop()});area.addEventListener('pointercancel',stop);area.addEventListener('pointerleave',stop);
+  </script>
+</body>
+</html>
