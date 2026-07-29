@@ -15,11 +15,12 @@
     <p class="note">滑：擦拭感的轻声　·　敲：短促回弹　·　按住：稳定、持续的回应</p>
   </main>
   <script>
-    const area=document.querySelector('.surface'),label=document.querySelector('.instruction');let ctx,lastX=0,hold,holding=false;
-    function sound(f,d,v=.035,type='sine'){ctx??=new AudioContext();ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(v,ctx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+d+.02)}
-    function buzz(p){navigator.vibrate?.(p)}function stop(){clearInterval(hold);hold=null;if(holding){holding=false;area.classList.remove('holding')}buzz(0)}
-    area.addEventListener('pointerdown',e=>{lastX=e.clientX;hold=setTimeout(()=>{holding=true;area.classList.add('holding');label.textContent='按住';sound(92,.4,.032);buzz(45);hold=setInterval(()=>{sound(92,.25,.016);buzz(35)},320)},260)});
-    area.addEventListener('pointermove',e=>{let d=Math.abs(e.clientX-lastX);lastX=e.clientX;if(d>12&&!holding){label.textContent='滑动';sound(160+Math.min(d*2,100),.045,.018);buzz(8)}});
+    const area=document.querySelector('.surface'),label=document.querySelector('.instruction');let ctx,lastX=0,hold,holding=false,drone;
+    function audio(){ctx??=new AudioContext();ctx.resume();return ctx}function sound(f,d,v=.035,type='sine'){const c=audio(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(v,c.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+d+.02)}
+    function brush(){const c=audio(),b=c.createBuffer(1,c.sampleRate*.11,c.sampleRate),d=b.getChannelData(0),f=c.createBiquadFilter(),g=c.createGain(),s=c.createBufferSource();for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(.045,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.11);s.buffer=b;s.connect(f).connect(g).connect(c.destination);s.start()}
+    function buzz(p){navigator.vibrate?.(p)}function stop(){clearTimeout(hold);clearInterval(hold);hold=null;if(drone){drone.osc.stop();drone=null}if(holding){holding=false;area.classList.remove('holding')}buzz(0)}
+    area.addEventListener('pointerdown',e=>{lastX=e.clientX;hold=setTimeout(()=>{const c=audio(),o=c.createOscillator(),g=c.createGain();holding=true;area.classList.add('holding');label.textContent='按住';o.type='sine';o.frequency.value=86;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.038,c.currentTime+.18);o.connect(g).connect(c.destination);o.start();drone={osc:o};buzz(45);hold=setInterval(()=>buzz(35),320)},260)});
+    area.addEventListener('pointermove',e=>{let d=Math.abs(e.clientX-lastX);lastX=e.clientX;if(d>10&&!holding){label.textContent='滑动';brush();buzz(8)}});
     area.addEventListener('pointerup',()=>{if(!holding&&hold){clearTimeout(hold);label.textContent='敲一下';sound(178,.09,.065,'triangle');buzz(18)}stop()});area.addEventListener('pointercancel',stop);area.addEventListener('pointerleave',stop);
   </script>
 </body>
